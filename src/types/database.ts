@@ -9,6 +9,8 @@
  * they're missing the client silently falls back to `never`.
  */
 
+import type { Food, Ingredient } from '@/features/household/nutrition';
+
 export type SessionStatus = 'lobby' | 'voting' | 'revealed' | 'closed';
 export type SessionMode = 'pass_the_phone' | 'remote';
 
@@ -120,11 +122,218 @@ export interface Database {
         };
         Relationships: [];
       };
+      households: {
+        Row: {
+          id: string;
+          name: string;
+          code: string;
+          max_members: number;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          code?: string;
+          max_members?: number;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          code?: string;
+          max_members?: number;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      household_members: {
+        Row: {
+          user_id: string;
+          household_id: string;
+          joined_at: string;
+        };
+        Insert: {
+          user_id: string;
+          household_id: string;
+          joined_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          household_id?: string;
+          joined_at?: string;
+        };
+        Relationships: [];
+      };
+      pantry_items: {
+        Row: {
+          id: string;
+          household_id: string;
+          name: string;
+          amount: number | null;
+          unit: string;
+          status: 'have' | 'low' | 'out';
+          food: Food | null;
+          updated_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          household_id: string;
+          name: string;
+          amount?: number | null;
+          unit?: string;
+          status?: 'have' | 'low' | 'out';
+          food?: Food | null;
+          updated_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          household_id?: string;
+          name?: string;
+          amount?: number | null;
+          unit?: string;
+          status?: 'have' | 'low' | 'out';
+          food?: Food | null;
+          updated_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      recipes: {
+        Row: {
+          id: string;
+          household_id: string;
+          created_by: string | null;
+          title: string;
+          servings: number;
+          minutes: number | null;
+          source_name: string | null;
+          source_url: string | null;
+          ingredients: Ingredient[];
+          steps: string[];
+          updated_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          household_id: string;
+          created_by?: string | null;
+          title: string;
+          servings?: number;
+          minutes?: number | null;
+          source_name?: string | null;
+          source_url?: string | null;
+          ingredients?: Ingredient[];
+          steps?: string[];
+          updated_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          household_id?: string;
+          created_by?: string | null;
+          title?: string;
+          servings?: number;
+          minutes?: number | null;
+          source_name?: string | null;
+          source_url?: string | null;
+          ingredients?: Ingredient[];
+          steps?: string[];
+          updated_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      food_logs: {
+        Row: {
+          id: string;
+          user_id: string;
+          eaten_on: string;
+          meal: 'breakfast' | 'lunch' | 'dinner' | 'snack';
+          name: string;
+          detail: string;
+          kcal: number;
+          protein: number;
+          carbs: number;
+          fat: number;
+          recipe_id: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          eaten_on: string;
+          meal?: 'breakfast' | 'lunch' | 'dinner' | 'snack';
+          name: string;
+          detail?: string;
+          kcal: number;
+          protein?: number;
+          carbs?: number;
+          fat?: number;
+          recipe_id?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          eaten_on?: string;
+          meal?: 'breakfast' | 'lunch' | 'dinner' | 'snack';
+          name?: string;
+          detail?: string;
+          kcal?: number;
+          protein?: number;
+          carbs?: number;
+          fat?: number;
+          recipe_id?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      user_targets: {
+        Row: {
+          user_id: string;
+          kcal: number;
+          protein: number;
+          carbs: number | null;
+          fat: number | null;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          kcal: number;
+          protein: number;
+          carbs?: number | null;
+          fat?: number | null;
+          updated_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          kcal?: number;
+          protein?: number;
+          carbs?: number | null;
+          fat?: number | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      create_household: { Args: { p_name: string }; Returns: string };
+      join_household: { Args: { p_code: string }; Returns: string };
+      leave_household: { Args: Record<string, never>; Returns: undefined };
       tally_session: {
         Args: { p_session_id: string };
         Returns: { cuisine_id: string; cuisine_label: string; votes: number }[];

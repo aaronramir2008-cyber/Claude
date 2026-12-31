@@ -6,3 +6,4 @@ export { Chip } from './Chip';
 export { MacroBar } from './MacroBar';
 export { Screen } from './Screen';
 export { TextField } from './TextField';
+export { ScreenHeader } from './ScreenHeader';

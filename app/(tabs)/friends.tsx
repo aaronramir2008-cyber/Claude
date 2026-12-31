@@ -1,113 +1,97 @@
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 
-import { AppText, Avatar, Button, Card, Screen } from '@/components';
-import { colors, radius, spacing } from '@/theme';
+import { AppText, Button, Card, Screen, TextField } from '@/components';
+import { DayCard } from '@/features/household/DayCard';
+import { dayKey, useHousehold } from '@/features/household/HouseholdProvider';
+import { useSave } from '@/features/household/useSave';
+import { colors, fonts, spacing } from '@/theme';
 
-const GROUPS = [
-  { id: 'g1', name: 'Station 12', emoji: '🚒', members: 8 },
-  { id: 'g2', name: 'Gym Crew', emoji: '💪', members: 5 },
-  { id: 'g3', name: 'Family', emoji: '❤️', members: 4 },
-];
+/** Your household: who's in it, today's numbers, and the code to join. */
+export default function CrewScreen() {
+  const router = useRouter();
+  const { household, people, ready, offline, refresh, leaveHousehold } = useHousehold();
+  const [leaving, setLeaving] = useState(false);
+  const save = useSave();
+  const full = !!household && people.length >= household.max_members;
 
-const FRIENDS = [
-  { id: 'f1', name: 'Maya Brooks', handle: '@maya' },
-  { id: 'f2', name: 'Diego Salas', handle: '@diego' },
-  { id: 'f3', name: 'Kenji Ito', handle: '@kenji' },
-  { id: 'f4', name: 'Rosa Mendez', handle: '@rosa' },
-];
-
-export default function FriendsScreen() {
   return (
-    <Screen scroll>
+    <Screen scroll contentStyle={styles.page}>
       <View style={styles.header}>
-        <AppText variant="overline" color={colors.primary}>
-          YOUR PEOPLE
-        </AppText>
-        <AppText variant="title">Crew</AppText>
+        <AppText variant="overline" color={colors.primary}>YOUR PEOPLE</AppText>
+        <AppText variant="title">{household?.name ?? 'Crew'}</AppText>
       </View>
 
-      <View style={styles.sectionHead}>
-        <AppText variant="heading">Groups</AppText>
-        <AppText variant="label" color={colors.primary}>
-          + New
-        </AppText>
-      </View>
+      {offline ? (
+        <Card style={styles.block}>
+          <AppText>Can&apos;t reach Mesā, so this may be out of date.</AppText>
+          <Button label="Try again" variant="secondary" onPress={() => void refresh()} />
+        </Card>
+      ) : null}
 
-      <View style={styles.groups}>
-        {GROUPS.map((g) => (
-          <Card key={g.id} style={styles.group} onPress={() => {}}>
-            <View style={styles.groupEmoji}>
-              <AppText style={{ fontSize: 26 }}>{g.emoji}</AppText>
-            </View>
-            <View style={styles.flex}>
-              <AppText variant="bodyLarge">{g.name}</AppText>
-              <AppText variant="caption" color={colors.textMuted}>
-                {g.members} members
+      {ready && !household ? <Setup /> : null}
+
+      {household ? (
+        <>
+          {!full ? (
+            <Card style={styles.block}>
+              <AppText variant="heading">Invite your person</AppText>
+              <AppText color={colors.textMuted}>They make an account, open Crew, and type this code.</AppText>
+              <AppText selectable style={styles.code}>{household.code.slice(0, 4)} {household.code.slice(4)}</AppText>
+            </Card>
+          ) : null}
+          <AppText variant="heading">Today</AppText>
+          {people.map((p) => <DayCard key={p.id} person={p} day={dayKey()} detail />)}
+          <Button label="Log food" onPress={() => router.push('/log')} />
+          {leaving ? (
+            <Card style={styles.block}>
+              <AppText>
+                {people.length > 1
+                  ? "You'll lose access to the shared pantry and recipes. Your own food log stays with you."
+                  : "You're the only one here, so this deletes the pantry and recipes for good."}
               </AppText>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
-          </Card>
-        ))}
-      </View>
-
-      <View style={styles.sectionHead}>
-        <AppText variant="heading">Friends</AppText>
-        <AppText variant="label" color={colors.primary}>
-          Add
-        </AppText>
-      </View>
-
-      <View style={styles.friends}>
-        {FRIENDS.map((f) => (
-          <Card key={f.id} style={styles.friend}>
-            <Avatar name={f.name} size={44} />
-            <View style={styles.flex}>
-              <AppText variant="label">{f.name}</AppText>
-              <AppText variant="caption" color={colors.textMuted}>
-                {f.handle}
-              </AppText>
-            </View>
-            <View style={styles.inviteBtn}>
-              <AppText variant="label" color={colors.primary}>
-                Invite
-              </AppText>
-            </View>
-          </Card>
-        ))}
-      </View>
-
-      <Button label="Share your invite link" variant="secondary" onPress={() => {}} />
+              {save.error ? <AppText color={colors.danger}>{save.error}</AppText> : null}
+              <Button label="Leave household" loading={save.saving} onPress={() => void save.run(leaveHousehold).then(() => setLeaving(false))} />
+              <Button label="Stay" variant="ghost" onPress={() => setLeaving(false)} />
+            </Card>
+          ) : (
+            <Button label="Leave household" variant="ghost" onPress={() => setLeaving(true)} />
+          )}
+        </>
+      ) : null}
     </Screen>
   );
 }
 
+function Setup() {
+  const { createHousehold, joinHousehold } = useHousehold();
+  const [name, setName] = useState('');
+  const [code, setCode] = useState('');
+  const start = useSave();
+  const join = useSave();
+  return (
+    <>
+      <Card style={styles.block}>
+        <AppText variant="heading">Join with a code</AppText>
+        <AppText color={colors.textMuted}>If your person already started one, their Crew tab shows the code.</AppText>
+        <TextField value={code} onChangeText={(t) => setCode(t.toUpperCase())} placeholder="ABCD 2345" autoCapitalize="characters" autoCorrect={false} maxLength={10} accessibilityLabel="Household code" />
+        {join.error ? <AppText color={colors.danger}>{join.error}</AppText> : null}
+        <Button label="Join household" disabled={code.replace(/[^A-Z0-9]/g, '').length < 8} loading={join.saving} onPress={() => void join.run(() => joinHousehold(code))} />
+      </Card>
+      <Card style={styles.block}>
+        <AppText variant="heading">Or start one</AppText>
+        <TextField value={name} onChangeText={setName} placeholder="Our kitchen" maxLength={60} accessibilityLabel="Household name" />
+        {start.error ? <AppText color={colors.danger}>{start.error}</AppText> : null}
+        <Button label="Start household" variant="secondary" disabled={!name.trim()} loading={start.saving} onPress={() => void start.run(() => createHousehold(name))} />
+      </Card>
+    </>
+  );
+}
+
 const styles = StyleSheet.create({
-  header: { marginTop: spacing.lg, marginBottom: spacing.lg, gap: spacing.xs },
-  sectionHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: spacing.lg,
-    marginBottom: spacing.md,
-  },
-  groups: { gap: spacing.sm },
-  group: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  groupEmoji: {
-    width: 48,
-    height: 48,
-    borderRadius: radius.md,
-    backgroundColor: colors.surfaceSunken,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  flex: { flex: 1 },
-  friends: { gap: spacing.sm, marginBottom: spacing.lg },
-  friend: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  inviteBtn: {
-    paddingHorizontal: spacing.base,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surfaceSunken,
-  },
+  page: { gap: spacing.base, paddingBottom: 130 },
+  header: { marginTop: spacing.lg, gap: spacing.xs },
+  block: { gap: spacing.md },
+  code: { fontFamily: fonts.serifBold, fontSize: 34, lineHeight: 44, letterSpacing: 4, color: colors.primary, textAlign: 'center' },
 });

@@ -18,6 +18,7 @@ import {
 } from '@expo-google-fonts/jost';
 
 import { AuthProvider, useAuth, useIsAuthenticated } from '@/features/auth/AuthProvider';
+import { HouseholdProvider } from '@/features/household/HouseholdProvider';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -98,8 +99,10 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <AuthProvider>
-          <StatusBar style="dark" />
-          <RootNavigator />
+          <HouseholdProvider>
+            <StatusBar style="dark" />
+            <RootNavigator />
+          </HouseholdProvider>
         </AuthProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

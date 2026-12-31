@@ -109,12 +109,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setProfile({ ...DEMO_PROFILE, displayName, username });
         return;
       }
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: { data: { display_name: displayName, username } },
       });
       if (error) throw error;
+      if (!data.session) {
+        throw new Error('Account made. Open the link in your email, then sign in.');
+      }
     },
     [],
   );

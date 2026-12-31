@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarButtonProps } from '@react-navigation/bottom-tabs';
 
 import { AppText } from '@/components';
@@ -41,13 +42,16 @@ function CookTabButton({ onPress, accessibilityState }: BottomTabBarButtonProps)
 }
 
 export default function TabsLayout() {
+  const { bottom } = useSafeAreaInsets();
+  // A home-screen web app has to clear the iPhone home bar itself.
+  const bar = Platform.OS === 'web' ? { height: 72 + bottom, paddingBottom: bottom + 6 } : null;
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: styles.bar,
+        tabBarStyle: [styles.bar, bar],
         tabBarLabelStyle: styles.label,
         tabBarItemStyle: styles.item,
       }}
@@ -137,5 +141,5 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   cookCircleActive: { transform: [{ translateY: -16 }, { scale: 1.04 }] },
-  cookLabel: { fontSize: 11, marginTop: -10 },
+  cookLabel: { fontSize: 11, marginTop: -15 },
 });
