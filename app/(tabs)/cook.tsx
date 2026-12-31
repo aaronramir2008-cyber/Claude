@@ -43,7 +43,7 @@ export default function CookScreen() {
   };
 
   return (
-    <Screen scroll>
+    <Screen scroll contentStyle={{ paddingBottom: 130 }}>
       <View style={styles.header}>
         <AppText variant="overline" color={colors.primary}>
           LET&apos;S EAT
@@ -78,20 +78,23 @@ export default function CookScreen() {
         </LinearGradient>
       </Pressable>
 
-      {/* Two paths: recipe / eat out */}
+      {/* The shared kitchen */}
       <View style={styles.row}>
         <ChoiceCard
-          icon="book"
-          title="Find a recipe"
-          subtitle="AI · homemade · restaurant"
-          soon
+          icon="basket"
+          title="Pantry"
+          subtitle="What you both have at home"
+          onPress={() => router.push('/pantry')}
         />
         <ChoiceCard
-          icon="location"
-          title="Eat out"
-          subtitle="Spots near you"
-          soon
+          icon="book"
+          title="Recipes"
+          subtitle="Yours, with swaps and macros"
+          onPress={() => router.push('/recipes')}
         />
+      </View>
+      <View style={styles.row}>
+        <ChoiceCard icon="location" title="Eat out" subtitle="Spots near you" soon />
       </View>
 
       {/* Join a crew's session */}
@@ -124,14 +127,16 @@ function ChoiceCard({
   title,
   subtitle,
   soon,
+  onPress,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   title: string;
   subtitle: string;
   soon?: boolean;
+  onPress?: () => void;
 }) {
   return (
-    <Card style={styles.choice}>
+    <Card style={styles.choice} onPress={onPress}>
       {soon ? (
         <View style={styles.soonTag}>
           <AppText variant="overline" color={colors.depth}>
@@ -181,7 +186,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     marginTop: spacing.md,
   },
-  row: { flexDirection: 'row', gap: spacing.md, marginBottom: spacing.xl },
+  row: { flexDirection: 'row', gap: spacing.md, marginBottom: spacing.md },
   choice: { flex: 1, gap: spacing.xs, minHeight: 130, justifyContent: 'flex-end' },
   soonTag: {
     position: 'absolute',
@@ -202,7 +207,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   choiceTitle: { fontSize: 18 },
-  join: { gap: spacing.md },
+  join: { gap: spacing.md, marginTop: spacing.md },
   codeInput: {
     textAlign: 'center',
     fontSize: 28,

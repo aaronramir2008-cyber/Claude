@@ -17,7 +17,7 @@ surfaces built out around it.
 
 | Layer      | Choice                                                        |
 | ---------- | ------------------------------------------------------------- |
-| App        | React Native + **Expo SDK 52**, **expo-router**, TypeScript   |
+| App        | React Native + **Expo SDK 54**, **expo-router**, TypeScript   |
 | Backend    | **Supabase** — Postgres, Auth, Realtime, Edge Functions       |
 | AI         | OpenAI via a Supabase Edge Function (recipe generation)       |
 | Fonts      | Playfair Display (headings) · Jost (body) via Google Fonts    |
@@ -135,11 +135,33 @@ supabase/
 
 ---
 
+## The shared kitchen
+
+- **Household** (Crew tab): two people, one join code. Only members can read it.
+- **Pantry**, **Recipes** (Cook tab) and **food log** (You tab) update live on
+  both phones. Each log and target can only be changed by its owner.
+- Macros come from USDA Standard Reference 28 in `src/data/foods.json`
+  (`scripts/build-foods.py` rebuilds it). An amount that can't be weighed is
+  shown as not counted, never guessed.
+- `supabase/setup.sql` is built from the migrations by
+  `scripts/build-setup-sql.py`. Edit the migrations, not that file.
+
+### On an iPhone without the App Store
+
+`.github/workflows/pages.yml` publishes the web version to GitHub Pages from the
+default branch. Open the link in Safari, then Share, then Add to Home Screen.
+Put the project URL and publishable key in `.env.production` to leave demo mode.
+In Supabase, turn off "Confirm email" (its free email service only reaches
+project members).
+
+### Tests
+
+`npm test` checks the portion maths. `npm run test:db` checks sharing and
+privacy with two accounts against a local Supabase (needs Docker).
+
 ## Status & next steps
 
-**Done this pass:** design system, auth flow, Food Feed with native sponsored
-cards, Crew (groups + friends), Profile with daily macros and health-sync
-toggles, and the full **Meal Session → Pass the Phone → Reveal** loop on
+**Done:** design system, auth flow, the shared kitchen above, and the full **Meal Session → Pass the Phone → Reveal** loop on
 Supabase.
 
 **Next:** real friend graph & group membership, push the Feed composer
